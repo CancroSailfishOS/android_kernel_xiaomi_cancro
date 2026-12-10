@@ -387,6 +387,14 @@
 /* 375 */	CALL(sys_setns)
 		CALL(sys_process_vm_readv)
 		CALL(sys_process_vm_writev)
+		CALL(sys_ni_syscall)		/* reserved for sys_kcmp */
+		CALL(sys_ni_syscall)		/* reserved for sys_finit_module */
+/* 380 */	CALL(sys_ni_syscall)		/* reserved for sys_sched_setattr */
+		CALL(sys_ni_syscall)		/* reserved for sys_sched_getattr */
+		CALL(sys_ni_syscall)		/* reserved for sys_renameat2 */
+		CALL(sys_seccomp)
+		CALL(sys_getrandom)
+/* 385 */	CALL(sys_memfd_create)
 #ifndef syscalls_counted
 .equ syscalls_padding, ((NR_syscalls + 3) & ~3) - NR_syscalls
 #define syscalls_counted

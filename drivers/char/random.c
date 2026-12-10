@@ -248,6 +248,7 @@
 #include <linux/percpu.h>
 #include <linux/cryptohash.h>
 #include <linux/fips.h>
+#include <linux/syscalls.h>
 
 #ifdef CONFIG_GENERIC_HARDIRQS
 # include <linux/irq.h>
@@ -1085,6 +1086,24 @@ static ssize_t
 urandom_read(struct file *file, char __user *buf, size_t nbytes, loff_t *ppos)
 {
 	return extract_entropy_user(&nonblocking_pool, buf, nbytes);
+}
+
+/*
+ * Minimal getrandom(2) backport for Sailfish OS on kernel 3.4.
+ * Always reads from the nonblocking (urandom) pool; GRND_RANDOM is
+ * accepted but served from the same pool. The pool is seeded early in
+ * userspace from the hardware RNG (hwrng-feed.service).
+ */
+SYSCALL_DEFINE3(getrandom, char __user *, buf, size_t, count,
+		unsigned int, flags)
+{
+	if (flags & ~(GRND_NONBLOCK|GRND_RANDOM))
+		return -EINVAL;
+
+	if (count > INT_MAX)
+		count = INT_MAX;
+
+	return urandom_read(NULL, buf, count, NULL);
 }
 
 static unsigned int
